@@ -1,239 +1,177 @@
+
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
-/**
- * Gestiona la caja de un parking: calcula el importe de cada estancia,
- * aplica el descuento correspondiente y muestra el resumen de caja.
- *
- * @author joel
- */
 public class CajaParking {
 
-    // Precios expresados en céntimos por minuto.
+    // Constantes de precio p/ minuto
     private static final int PRECIO_COCHE = 4;
     private static final int PRECIO_MOTO = 2;
     private static final int PRECIO_FURGONETA = 6;
 
-    // Se interpreta TARIFA_MAXIMA = 2 como un máximo de 2 euros por estancia.
-    private static final int TARIFA_MAXIMA_CENTIMOS = 200;
-    private static final int DESCUENTO_RESIDENTE = 20;
-    private static final int MINUTOS_DIA = 24 * 60;
+    // Tarifa maxima por estancia
+    private static final int TARIFA_MAXIMA = 2;
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+    // Descuento
+    private static final int DESCUENTO_RESIDENTE = 20; // porcentaje
 
-        int vehiculosAtendidos = 0;
-        int recaudacionTotal = 0;
-        int minutosTotales = 0;
-        boolean salirCaja = false;
+    // Menu
+    private static final String OPCION_SALIR = "fin";
 
-        while (!salirCaja) {
-            System.out.println("\n========== CAJA PARKING ==========");
+    // Scanner
+    static Scanner sc = new Scanner(System.in);
+
+    static void main(String[] args) {
+        String tipoVehiculo = "";
+        char vehiculo;
+        boolean salirMenu = false;
+        do {
             System.out.print("Tipo vehiculo (C/M/F) o FIN para cerrar la caja: ");
-            String tipoTexto = sc.nextLine().trim().toUpperCase();
+            tipoVehiculo = sc.nextLine().trim().toLowerCase();
+            if (tipoVehiculo.equals("c") || tipoVehiculo.equals("m") || tipoVehiculo.equals("f")) {
+                vehiculo = tipoVehiculo.charAt(0);
+                System.out.print
+                        ("Ha elegido el vehiculo: " + vehiculo);
 
-            if (tipoTexto.equals("FIN")) {
-                salirCaja = true;
-                continue;
+            } else if (tipoVehiculo.equals("fin")) {
+                // TODO Resumen: Duración estancia y total a pagar
+                System.out.println("===== Cierre de caja: =====");
+                System.out.println("Vehículos atendidos: ");
+                System.out.println("Recaudación: ");
+                salirMenu = true;
+            } else {
+                System.out.println("Tipo no válido.");
             }
+            sc.nextLine();
 
-            if (tipoTexto.length() != 1) {
-                System.out.println("Tipo de vehículo no válido.");
-                continue;
-            }
-
-            char tipoVehiculo = tipoTexto.charAt(0);
-            int precioPorMinuto;
-            String nombreVehiculo;
-
-            switch (tipoVehiculo) {
-                case 'C':
-                    precioPorMinuto = PRECIO_COCHE;
-                    nombreVehiculo = "Coche";
-                    break;
-                case 'M':
-                    precioPorMinuto = PRECIO_MOTO;
-                    nombreVehiculo = "Moto";
-                    break;
-                case 'F':
-                    precioPorMinuto = PRECIO_FURGONETA;
-                    nombreVehiculo = "Furgoneta";
-                    break;
-                default:
-                    System.out.println("Tipo de vehículo no válido. Usa C, M o F.");
-                    continue;
-            }
-
-            // Validar hora de entrada con formato HH:MM.
-            String horaEntradaTexto;
-            int horaEntrada = 0;
-            int minutoEntrada = 0;
+            // Hora entrada (HH:MM)
+            String horaEntrada;
             boolean horaEntradaValida = false;
-
+            int horaEntradaParsed = 0;
+            int minutoEntradaParsed = 0;
             do {
                 System.out.print("Hora de entrada (HH:MM): ");
-                horaEntradaTexto = sc.nextLine().trim();
-
-                if (horaEntradaTexto.length() == 5 && horaEntradaTexto.charAt(2) == ':') {
-                    boolean digitosValidos = true;
-
-                    for (int i = 0; i < horaEntradaTexto.length(); i++) {
-                        if (i != 2) {
-                            char c = horaEntradaTexto.charAt(i);
-                            if (c < '0' || c > '9') {
-                                digitosValidos = false;
-                                break;
-                            }
+                horaEntrada = sc.nextLine();
+                boolean horaValida = false;
+                boolean minutosValidos = false;
+                int hora;
+                int minutos;
+                boolean hora1 = Character.isDigit(horaEntrada.charAt(0));
+                boolean hora2 = Character.isDigit(horaEntrada.charAt(1));
+                boolean minuto1 = Character.isDigit(horaEntrada.charAt(3));
+                boolean minuto2 = Character.isDigit(horaEntrada.charAt(4));
+                if (horaEntrada.length() == 5
+                        && (hora1 && hora2)
+                        && (minuto1 && minuto2)
+                        && (horaEntrada.charAt(2) == ':')) {
+                    try {
+                        horaEntradaParsed = Integer.parseInt(horaEntrada.substring(0, 2));
+                        if (horaEntradaParsed >= 0 && horaEntradaParsed <= 24) {
+                            horaValida = true;
+                            System.out.println("Hora valida");
+                            System.out.println("horas: " + horaEntradaParsed);
+                        } else {
+                            System.out.println("Hora no válida");
                         }
+                    } catch (NumberFormatException e) {
+                        System.out.println("No ha introducido una hora válida");
                     }
-
-                    if (digitosValidos) {
-                        horaEntrada = Integer.parseInt(horaEntradaTexto.substring(0, 2));
-                        minutoEntrada = Integer.parseInt(horaEntradaTexto.substring(3, 5));
-
-                        if (horaEntrada >= 0 && horaEntrada <= 23 &&
-                                minutoEntrada >= 0 && minutoEntrada <= 59) {
-                            horaEntradaValida = true;
+                    try {
+                        minutoEntradaParsed = Integer.parseInt(horaEntrada.substring(3, 5));
+                        if (minutoEntradaParsed >= 0 && minutoEntradaParsed < 60) {
+                            minutosValidos = true;
+                            System.out.println("Minutos validos");
+                            System.out.println("minutos: " + minutoEntradaParsed);
+                        } else {
+                            System.out.println("Minutos no válidos");
                         }
-                    }
-                }
 
-                if (!horaEntradaValida) {
-                    System.out.println("Hora no válida. Introduce una hora entre 00:00 y 23:59.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("No ha introducido una hora válida");
+                    }
+                    if (horaValida && minutosValidos)
+                        horaEntradaValida = true;
+                } else {
+                    System.out.println("El formato no es válido");
                 }
             } while (!horaEntradaValida);
+            sc.nextLine();
 
-            // Validar hora de salida con el mismo formato.
-            String horaSalidaTexto;
-            int horaSalida = 0;
-            int minutoSalida = 0;
+            // Hora salida (HH:MM)
+            String horaSalida;
             boolean horaSalidaValida = false;
+            int horaSalidaParsed = 0;
+            int minutoSalidaParsed = 0;
 
             do {
                 System.out.print("Hora de salida (HH:MM): ");
-                horaSalidaTexto = sc.nextLine().trim();
-
-                if (horaSalidaTexto.length() == 5 && horaSalidaTexto.charAt(2) == ':') {
-                    boolean digitosValidos = true;
-
-                    for (int i = 0; i < horaSalidaTexto.length(); i++) {
-                        if (i != 2) {
-                            char c = horaSalidaTexto.charAt(i);
-                            if (c < '0' || c > '9') {
-                                digitosValidos = false;
-                                break;
-                            }
+                horaSalida = sc.nextLine();
+                boolean horaValida = false;
+                boolean minutosValidos = false;
+                int hora;
+                int minutos;
+                boolean hora1 = Character.isDigit(horaSalida.charAt(0));
+                boolean hora2 = Character.isDigit(horaSalida.charAt(1));
+                boolean minuto1 = Character.isDigit(horaSalida.charAt(3));
+                boolean minuto2 = Character.isDigit(horaSalida.charAt(4));
+                if (horaSalida.length() == 5
+                        && (hora1 && hora2)
+                        && (minuto1 && minuto2)
+                        && (horaSalida.charAt(2) == ':')) {
+                    try {
+                        horaSalidaParsed = Integer.parseInt(horaSalida.substring(0, 2));
+                        if (horaSalidaParsed >= 0 && horaSalidaParsed <= 24) {
+                            horaValida = true;
+                            System.out.println("Hora valida");
+                            System.out.println("horas: " + horaSalidaParsed);
+                        } else {
+                            System.out.println("Hora no válida");
                         }
+                    } catch (NumberFormatException e) {
+                        System.out.println("No ha introducido una hora válida");
                     }
-
-                    if (digitosValidos) {
-                        horaSalida = Integer.parseInt(horaSalidaTexto.substring(0, 2));
-                        minutoSalida = Integer.parseInt(horaSalidaTexto.substring(3, 5));
-
-                        if (horaSalida >= 0 && horaSalida <= 23 &&
-                                minutoSalida >= 0 && minutoSalida <= 59) {
-                            horaSalidaValida = true;
+                    try {
+                        minutoSalidaParsed = Integer.parseInt(horaSalida.substring(3, 5));
+                        if (minutoSalidaParsed >= 0 && minutoSalidaParsed < 60) {
+                            minutosValidos = true;
+                            System.out.println("Minutos validos");
+                            System.out.println("minutos: " + minutoSalidaParsed);
+                        } else {
+                            System.out.println("Minutos no válidos");
                         }
-                    }
-                }
 
-                if (!horaSalidaValida) {
-                    System.out.println("Hora no válida. Introduce una hora entre 00:00 y 23:59.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("No ha introducido una hora válida");
+                    }
+                    if (horaValida && minutosValidos)
+                        horaSalidaValida = true;
+                } else {
+                    System.out.println("El formato no es válido");
                 }
             } while (!horaSalidaValida);
+            sc.nextLine();
 
-            // Convertir las horas a minutos para calcular correctamente la duración.
-            int entradaEnMinutos = horaEntrada * 60 + minutoEntrada;
-            int salidaEnMinutos = horaSalida * 60 + minutoSalida;
-
-            // Si la salida es anterior a la entrada, la estancia cruza la medianoche.
-            if (salidaEnMinutos < entradaEnMinutos) {
-                salidaEnMinutos += MINUTOS_DIA;
+            // Calcular duración estancia
+            int duracionH = 0, duracionM = 0;
+            String duracionEstancia;
+            if (horaSalidaParsed > horaEntradaParsed) {
+                duracionH = horaSalidaParsed - horaEntradaParsed;
+                duracionM = minutoSalidaParsed - minutoEntradaParsed;
+                duracionEstancia = String.format("%dh%dm", duracionH, duracionM);
+                System.out.println(duracionEstancia);
             }
+            //duracionEstancia = Integer.toString(duracionH,duracionM);
+        } while (!salirMenu);
+        sc.close(); // cerramos Scanner
 
-            int duracionMinutos = salidaEnMinutos - entradaEnMinutos;
-            int duracionHoras = duracionMinutos / 60;
-            int duracionMinutosRestantes = duracionMinutos % 60;
 
-            // Validar si el cliente tiene derecho al descuento de residente.
-            String respuestaResidente;
-            boolean respuestaValida = false;
-            boolean esResidente = false;
+        // Tipo vehiculo (C/M/F) o FIN
 
-            do {
-                System.out.print("¿Es residente? (S/N): ");
-                respuestaResidente = sc.nextLine().trim().toUpperCase();
 
-                if (respuestaResidente.equals("S")) {
-                    esResidente = true;
-                    respuestaValida = true;
-                } else if (respuestaResidente.equals("N")) {
-                    esResidente = false;
-                    respuestaValida = true;
-                } else {
-                    System.out.println("Respuesta no válida. Introduce S o N.");
-                }
-            } while (!respuestaValida);
+        // Hora entrada (HH:MM) y hora salida
 
-            // Calcular la tarifa en céntimos y aplicar el máximo por estancia.
-            int costeSinLimite = precioPorMinuto * duracionMinutos;
-            int costeAplicandoLimite = costeSinLimite;
+        // ¿Es residente? (S/N)
 
-            if (costeAplicandoLimite > TARIFA_MAXIMA_CENTIMOS) {
-                costeAplicandoLimite = TARIFA_MAXIMA_CENTIMOS;
-            }
-
-            // El descuento se aplica después del límite máximo.
-            int descuentoCentimos = 0;
-            int costeFinal = costeAplicandoLimite;
-
-            if (esResidente) {
-                descuentoCentimos = (int) Math.round(
-                        costeAplicandoLimite * DESCUENTO_RESIDENTE / 100.0
-                );
-                costeFinal -= descuentoCentimos;
-            }
-
-            // Actualizar los acumuladores solo después de completar una operación válida.
-            vehiculosAtendidos++;
-            recaudacionTotal += costeFinal;
-            minutosTotales += duracionMinutos;
-
-            System.out.println("\n========== RESUMEN DE ESTANCIA ==========");
-            System.out.println("Vehículo: " + nombreVehiculo);
-            System.out.printf("Entrada: %02d:%02d%n", horaEntrada, minutoEntrada);
-            System.out.printf("Salida:  %02d:%02d%n", horaSalida, minutoSalida);
-            System.out.printf("Tiempo estacionado: %d h %02d min%n",
-                    duracionHoras, duracionMinutosRestantes);
-            System.out.printf("Tarifa: %d céntimos/minuto%n", precioPorMinuto);
-            System.out.printf("Importe antes del descuento: %d,%02d €%n",
-                    costeAplicandoLimite / 100, costeAplicandoLimite % 100);
-
-            if (costeSinLimite > TARIFA_MAXIMA_CENTIMOS) {
-                System.out.println("Se ha aplicado la tarifa máxima de 2,00 €.");
-            }
-
-            if (esResidente) {
-                System.out.printf("Descuento residente (%d %%): -%d,%02d €%n",
-                        DESCUENTO_RESIDENTE, descuentoCentimos / 100, descuentoCentimos % 100);
-            } else {
-                System.out.println("Descuento residente: no aplicado.");
-            }
-
-            System.out.printf("TOTAL A PAGAR: %d,%02d €%n",
-                    costeFinal / 100, costeFinal % 100);
-        }
-
-        int totalHoras = minutosTotales / 60;
-        int totalMinutosRestantes = minutosTotales % 60;
-
-        System.out.println("\n========== CIERRE DE CAJA ==========");
-        System.out.println("Vehículos atendidos: " + vehiculosAtendidos);
-        System.out.printf("Tiempo total de estacionamiento: %d h %02d min%n",
-                totalHoras, totalMinutosRestantes);
-        System.out.printf("Recaudación total: %d,%02d €%n",
-                recaudacionTotal / 100, recaudacionTotal % 100);
-        System.out.println("Caja cerrada.");
-
-        sc.close();
+        // Resumen: Duracion estacia y total a pagar
     }
 }
